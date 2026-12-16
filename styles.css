@@ -1,0 +1,1001 @@
+/* ==========================================================================
+   ไทยสอนอ่าน FANTASY MOBILE RPG — Authentic 9:16 Portrait Game UI
+   No web cards, no system emojis, full-bleed scenes + transparent PNG cutouts
+   ========================================================================== */
+
+:root {
+  --wood-dark: #321d11;
+  --wood-mid: #53311c;
+  --wood-light: #78482a;
+  --gold-bright: #ffe484;
+  --gold-mid: #e0a83b;
+  --gold-dark: #8e5f14;
+  --parchment: #fbf3df;
+  --parchment-edge: #e5d1a7;
+  --parchment-ink: #2c1a0e;
+
+  --font-ui: 'Mali', cursive, sans-serif;
+  --font-read: 'Sarabun', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #120b07;
+  font-family: var(--font-ui);
+  color: #fff;
+}
+
+/* เปลือกนอกสำหรับวางเฟรม 9:16 กึ่งกลางบนจอคอม และเต็มจอบนมือถือ */
+.game-shell {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(120, 72, 42, 0.38), rgba(14, 8, 5, 0.96)),
+    url('assets/bg_lobby.jpg') center/cover no-repeat;
+}
+
+.game-shell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(18px) brightness(0.42);
+  pointer-events: none;
+}
+
+/* จอเกมหลัก 9:16 ล็อกเฟรม ห้ามเลื่อนหน้าเว็บ */
+.game-viewport {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  max-width: 470px;
+  max-height: 920px;
+  overflow: hidden;
+  background: #24150c;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+@media (min-width: 500px) {
+  .game-viewport {
+    height: min(96dvh, 890px);
+    width: calc(min(96dvh, 890px) * 9 / 16);
+    border-radius: 26px;
+    border: 4px solid #8e5f14;
+    box-shadow:
+      0 0 0 2px #ffe484,
+      0 24px 60px rgba(0, 0, 0, 0.85);
+  }
+}
+
+/* ฟอนต์ตัวหนังสือเกมมีขอบน้ำตาลเข้มหนาเหมือนภาพ Ref */
+.stroke-text {
+  color: #ffffff;
+  font-weight: 700;
+  text-shadow:
+    -1.5px -1.5px 0 #2b1508,
+     1.5px -1.5px 0 #2b1508,
+    -1.5px  1.5px 0 #2b1508,
+     1.5px  1.5px 0 #2b1508,
+     0px    2.5px 3px rgba(0, 0, 0, 0.75);
+}
+
+.stroke-gold {
+  color: #fff2a6;
+  font-weight: 700;
+  text-shadow:
+    -1.5px -1.5px 0 #3a1d08,
+     1.5px -1.5px 0 #3a1d08,
+    -1.5px  1.5px 0 #3a1d08,
+     1.5px  1.5px 0 #3a1d08,
+     0px    2px 4px rgba(0, 0, 0, 0.8);
+}
+
+/* ==========================================================================
+   SCENE BACKGROUNDS (Full-bleed Layer 0)
+   ========================================================================== */
+.scene-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  z-index: 0;
+}
+.scene-lobby { background-image: url('assets/bg_lobby.jpg'); }
+.scene-battle { background-image: url('assets/bg_battle_portrait.jpg'); }
+
+.scene-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(25, 13, 6, 0.42) 0%,
+    rgba(25, 13, 6, 0.0) 24%,
+    rgba(25, 13, 6, 0.05) 68%,
+    rgba(20, 10, 4, 0.62) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* ==========================================================================
+   TOP HUD BAR (กรอบวงกลมทอง + ริบบิ้นชื่อ/พลังรบ + แคปซูลเหรียญ/เพชรล้นกรอบ)
+   ========================================================================== */
+.hud-top {
+  position: relative;
+  z-index: 15;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 10px 10px 0 10px;
+  gap: 6px;
+}
+
+.player-badge {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+}
+
+.avatar-ring {
+  position: relative;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #7c5233, #351e10);
+  border: 3px solid #f7d774;
+  box-shadow:
+    0 0 0 2px #6b4212,
+    0 4px 10px rgba(0, 0, 0, 0.6);
+  overflow: visible;
+  z-index: 3;
+  flex-shrink: 0;
+}
+
+.avatar-ring-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(180deg, #fceabb, #c89b54);
+}
+
+.avatar-ring-inner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.12);
+}
+
+.lv-pill {
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #34d399, #059669);
+  border: 2px solid #fde68a;
+  border-radius: 999px;
+  padding: 0 8px;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.65);
+}
+
+.player-plate {
+  margin-left: -12px;
+  padding: 4px 12px 5px 18px;
+  background: linear-gradient(180deg, #e7cfa8 0%, #cda977 100%);
+  border: 2px solid #784b1d;
+  border-radius: 0 14px 14px 0;
+  box-shadow:
+    inset 0 1px 0 #fff6e0,
+    0 4px 8px rgba(0, 0, 0, 0.45);
+  min-width: 118px;
+}
+
+.player-name {
+  font-size: 13px;
+  color: #381e0c;
+  font-weight: 700;
+  line-height: 1.15;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.player-power {
+  font-size: 11px;
+  color: #6b3710;
+  font-weight: 700;
+  margin-top: 1px;
+}
+
+.player-exp-mini {
+  margin-top: 3px;
+  height: 5px;
+  background: #472a14;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.player-exp-mini > div {
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #818cf8);
+}
+
+/* แคปซูลเหรียญ & เพชร มุมขวาบน (ไอคอนยื่นล้นกรอบซ้ายเหมือน Ref) */
+.currency-col {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  align-items: flex-end;
+  padding-top: 2px;
+}
+
+.currency-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 96px;
+  height: 26px;
+  padding: 0 10px 0 24px;
+  background: linear-gradient(180deg, #ead5b0, #cfa974);
+  border: 2px solid #784b1d;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 #fff7e4, 0 3px 6px rgba(0, 0, 0, 0.45);
+}
+
+.currency-pill img {
+  position: absolute;
+  left: -10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+}
+
+.currency-val {
+  font-size: 13px;
+  font-weight: 700;
+  color: #361c0a;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   LOBBY STAGE: ตัวละคร PNG ใสยืนเต็มตัว + ปุ่มกลมลอยซ้าย-ขวา + แบนเนอร์
+   ========================================================================== */
+.lobby-body {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+
+/* ปุ่มกลมลอยข้างจอ (Side Floating Buttons) */
+.side-float-left,
+.side-float-right {
+  position: absolute;
+  top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 16;
+  pointer-events: auto;
+}
+.side-float-left { left: 10px; }
+.side-float-right { right: 10px; }
+
+.orb-btn {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%, #5c371f, #29160b);
+  border: 2.5px solid #e7b852;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 238, 170, 0.6),
+    0 4px 8px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.12s ease;
+}
+.orb-btn:active { transform: scale(0.92); }
+
+.orb-btn img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  margin-top: -4px;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+}
+
+.orb-label {
+  position: absolute;
+  bottom: -6px;
+  font-size: 10px;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+/* จุดแดงแจ้งเตือน (!) มุมขวาบนของไอคอนเหมือนเกมญี่ปุ่น */
+.red-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff6b6b, #c9182b);
+  border: 1.5px solid #fff;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* ตัวละคร PNG ใสยืนกลางห้อง */
+.hero-stage-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 64px;
+  pointer-events: none;
+}
+
+.hero-floor-shadow {
+  position: absolute;
+  bottom: 66px;
+  width: 180px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(28, 13, 4, 0.62) 0%, rgba(28, 13, 4, 0) 72%);
+}
+
+.hero-standee {
+  position: relative;
+  height: 78%;
+  max-height: 520px;
+  width: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 18px rgba(25, 11, 3, 0.48));
+  animation: heroBreath 3.2s ease-in-out infinite;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.hero-standee:active {
+  transform: scale(0.98);
+}
+
+@keyframes heroBreath {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-5px) scale(1.012); }
+}
+
+/* กล่องคำพูดตัวละคร */
+.speech-bubble {
+  position: absolute;
+  top: 16%;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 250px;
+  background: linear-gradient(180deg, #fffdf8, #f4e4c3);
+  color: #361d0c;
+  border: 2.5px solid #966322;
+  border-radius: 16px;
+  padding: 8px 14px;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  z-index: 18;
+  animation: popIn 0.22s ease-out;
+}
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 9px 8px 0;
+  border-style: solid;
+  border-color: #966322 transparent transparent;
+}
+
+/* แบนเนอร์กรอบทองเหนือแท่นเมนู (เหมือนป้าย SSR ใน Ref) */
+.quest-banner-wrap {
+  position: relative;
+  z-index: 16;
+  padding: 0 14px 10px;
+  pointer-events: auto;
+}
+
+.quest-banner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 55%, #1d4ed8 100%);
+  border: 2.5px solid #f7d570;
+  box-shadow:
+    inset 0 0 12px rgba(255, 255, 255, 0.35),
+    0 6px 14px rgba(0, 0, 0, 0.65);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.12s ease;
+}
+.quest-banner:active { transform: scale(0.97); }
+
+.quest-banner img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+/* ==========================================================================
+   ORNAMENTAL WOOD & GOLD BOTTOM DOCK (5 ไอคอนวัตถุวาดมือเหมือนภาพ Ref เป๊ะ)
+   ========================================================================== */
+.bottom-dock {
+  position: relative;
+  z-index: 20;
+  height: 86px;
+  background:
+    linear-gradient(180deg, #6e4226 0%, #482916 38%, #2c170b 100%);
+  border-top: 3.5px solid #eab955;
+  box-shadow:
+    inset 0 2px 0 #fff0b3,
+    0 -6px 18px rgba(0, 0, 0, 0.7);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: end;
+  padding: 0 4px 7px;
+}
+
+/* ลวดลายเพชรทองกึ่งกลางขอบบนของแท่นไม้ */
+.bottom-dock::before {
+  content: '❖';
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 20px;
+  line-height: 20px;
+  text-align: center;
+  font-size: 13px;
+  color: #fff3b0;
+  background: radial-gradient(circle, #b4761d, #5c3709);
+  border: 2px solid #ffe285;
+  border-radius: 99px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+}
+
+.dock-btn {
+  position: relative;
+  background: none;
+  border: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  cursor: pointer;
+  height: 100%;
+  transition: transform 0.12s ease;
+}
+.dock-btn:active { transform: translateY(2px) scale(0.94); }
+
+.dock-icon-wrap {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  margin-top: -18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dock-btn.active .dock-icon-wrap::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 224, 102, 0.85) 0%, rgba(245, 158, 11, 0) 72%);
+  animation: glowPulse 1.8s ease-in-out infinite;
+}
+
+.dock-icon-wrap img {
+  position: relative;
+  z-index: 2;
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.7));
+}
+
+.dock-label {
+  font-size: 11.5px;
+  margin-top: 1px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+@keyframes glowPulse {
+  0%, 100% { transform: scale(0.95); opacity: 0.75; }
+  50% { transform: scale(1.12); opacity: 1; }
+}
+
+/* ==========================================================================
+   WOOD & PARCHMENT WINDOWS (หน้าต่างคัมภีร์ฝึกอ่าน / กระเป๋า / ร้านค้า)
+   ========================================================================== */
+.overlay-stage {
+  position: relative;
+  z-index: 14;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px 10px;
+  overflow: hidden;
+}
+
+.wood-window {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #59351f 0%, #382011 100%);
+  border: 3px solid #e2ad49;
+  border-radius: 20px;
+  box-shadow:
+    inset 0 2px 0 #ffe599,
+    0 12px 28px rgba(0, 0, 0, 0.75);
+  padding: 10px;
+  overflow: hidden;
+}
+
+.window-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid rgba(255, 222, 140, 0.25);
+  margin-bottom: 8px;
+}
+
+.parchment-scroll {
+  flex: 1;
+  background: radial-gradient(circle at 50% 30%, #fffdf6 0%, #f6e7c4 100%);
+  color: var(--parchment-ink);
+  border: 2.5px solid #b58c50;
+  border-radius: 14px;
+  box-shadow: inset 0 0 18px rgba(139, 92, 36, 0.22);
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.parchment-scroll::-webkit-scrollbar { width: 5px; }
+.parchment-scroll::-webkit-scrollbar-thumb { background: #b58c50; border-radius: 99px; }
+
+/* ปุ่มแผ่นไม้ / ทอง แฟนตาซี */
+.fantasy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-ui);
+  font-weight: 700;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.12s ease;
+  padding: 7px 14px;
+}
+.fantasy-btn:active:not(:disabled) { transform: translateY(2px) scale(0.97); }
+.fantasy-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.fbtn-gold {
+  background: linear-gradient(180deg, #ffe07d 0%, #e59c24 100%);
+  border: 2px solid #7c4a08;
+  box-shadow: inset 0 1.5px 0 #fff9d6, 0 3px 0 #663b05;
+  color: #361b05;
+}
+
+.fbtn-green {
+  background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+  border: 2px solid #14532d;
+  box-shadow: inset 0 1.5px 0 #bbf7d0, 0 3px 0 #14532d;
+  color: #fff;
+}
+
+.fbtn-blue {
+  background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+  border: 2px solid #1e3a8a;
+  box-shadow: inset 0 1.5px 0 #bfdbfe, 0 3px 0 #1e3a8a;
+  color: #fff;
+}
+
+.fbtn-wood {
+  background: linear-gradient(180deg, #7c4d2d 0%, #4f2e18 100%);
+  border: 2px solid #d49b3d;
+  box-shadow: inset 0 1px 0 #b0774f, 0 3px 0 #291509;
+  color: #fff3d1;
+}
+
+.fbtn-crimson {
+  background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+  border: 2px solid #881337;
+  box-shadow: inset 0 1.5px 0 #fecdd3, 0 3px 0 #881337;
+  color: #fff;
+}
+
+/* ป้ายเลือกด่านคัมภีร์ */
+.quest-plaque {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 12px;
+  margin-bottom: 9px;
+  background: linear-gradient(180deg, #fffdf7 0%, #f1dfb8 100%);
+  border: 2px solid #a67a3e;
+  border-radius: 14px;
+  box-shadow: 0 3px 0 #8c6229;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.1s ease;
+}
+.quest-plaque:active { transform: translateY(2px); box-shadow: 0 1px 0 #8c6229; }
+
+.wax-seal {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-read);
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  border: 2px solid #fde68a;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+}
+
+/* บล็อกอัญมณีสะกดคำ 4 สีบนกระดาษคัมภีร์ */
+.rune-tile {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  padding: 5px 9px;
+  border-radius: 12px;
+  font-family: var(--font-read);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+.rune-tile:active { transform: translateY(2px) scale(0.95); }
+.rune-c { background: #dbeafe; color: #1d4ed8; border: 2px solid #60a5fa; box-shadow: 0 3px 0 #60a5fa; }
+.rune-v { background: #ffe4e6; color: #be123c; border: 2px solid #fb7185; box-shadow: 0 3px 0 #fb7185; }
+.rune-f { background: #dcfce7; color: #15803d; border: 2px solid #4ade80; box-shadow: 0 3px 0 #4ade80; }
+.rune-tone { background: #fef3c7; color: #b45309; border: 2px solid #fbbf24; box-shadow: 0 3px 0 #fbbf24; }
+.rune-sub { font-family: var(--font-ui); font-size: 9.5px; font-weight: 700; margin-top: 1px; }
+
+/* กระดาน ก-ฮ บนคัมภีร์ */
+.alpha-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.alpha-cell {
+  background: #fffdf9;
+  border: 1.5px solid #c7a46c;
+  border-radius: 10px;
+  box-shadow: 0 2px 0 #b89155;
+  padding: 5px 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+}
+.alpha-cell.active, .alpha-cell:active {
+  background: #fef08a;
+  border-color: #ca8a04;
+  transform: translateY(1px);
+}
+
+/* ป้ายตัวเลือกคำศัพท์ (Quiz & Battle) */
+.word-plaque-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+
+.word-plaque {
+  background: linear-gradient(180deg, #fffef9 0%, #f3e1ba 100%);
+  border: 2.5px solid #9a6b2d;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 #6e4818;
+  padding: 12px 8px;
+  font-family: var(--font-read);
+  font-size: 28px;
+  font-weight: 800;
+  color: #2b1708;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.12s ease;
+}
+.word-plaque:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #6e4818; }
+.word-plaque.correct {
+  background: linear-gradient(180deg, #dcfce7, #86efac);
+  border-color: #15803d;
+  color: #14532d;
+  box-shadow: 0 4px 0 #15803d;
+}
+.word-plaque.wrong {
+  background: linear-gradient(180deg, #ffe4e6, #fda4af);
+  border-color: #be123c;
+  color: #881337;
+  animation: shake 0.35s ease;
+}
+
+/* ==========================================================================
+   PORTRAIT BATTLE ARENA (ตัวละคร PNG ใสยืนสู้บนพื้นหญ้าจริง ไม่มีกล่องครอบ!)
+   ========================================================================== */
+.battle-field {
+  position: relative;
+  z-index: 12;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.battle-hp-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 8px 10px 0;
+}
+
+.hp-box {
+  background: rgba(34, 18, 9, 0.86);
+  border: 2px solid #e5b34c;
+  border-radius: 12px;
+  padding: 5px 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+}
+
+.hp-track {
+  height: 8px;
+  background: #1f1108;
+  border-radius: 99px;
+  border: 1px solid #6e461f;
+  overflow: hidden;
+  margin-top: 3px;
+}
+.hp-fill-hero { height: 100%; background: linear-gradient(90deg, #22c55e, #86efac); transition: width 0.3s ease; }
+.hp-fill-boss { height: 100%; background: linear-gradient(90deg, #ef4444, #fb7185); transition: width 0.3s ease; }
+
+.battle-actors {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 10px 12px;
+}
+
+.actor-slot {
+  position: relative;
+  width: 47%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.actor-shadow {
+  position: absolute;
+  bottom: 4px;
+  width: 120px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(15, 22, 8, 0.6) 0%, transparent 72%);
+}
+
+.actor-sprite {
+  position: relative;
+  z-index: 2;
+  max-height: 215px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.5));
+}
+
+.sprite-idle { animation: heroBreath 2.5s ease-in-out infinite; }
+.sprite-lunge-right { animation: lungeRight 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+.sprite-lunge-left { animation: lungeLeft 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+.sprite-hit { animation: hitFlash 0.42s ease; }
+
+.dmg-pop {
+  position: absolute;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 30px;
+  font-weight: 800;
+  z-index: 25;
+  pointer-events: none;
+  animation: floatUpFade 0.85s ease-out forwards;
+}
+
+.battle-deck {
+  background: linear-gradient(180deg, #56331d 0%, #311b0d 100%);
+  border-top: 3.5px solid #eab955;
+  padding: 10px 12px 12px;
+  box-shadow: 0 -8px 20px rgba(0, 0, 0, 0.65);
+}
+
+/* ==========================================================================
+   EQUIPMENT & SHOP SLOTS (ไอเทม PNG ใส ไม่มี Emoji)
+   ========================================================================== */
+.equip-showcase {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background: radial-gradient(circle at 50% 45%, rgba(255, 224, 140, 0.22), rgba(42, 24, 12, 0.65));
+  border: 2px solid #b5853b;
+  border-radius: 14px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+
+.eq-slot-box {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #3b2213, #241309);
+  border: 2px solid #c49245;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.eq-slot-box img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+}
+
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.item-card {
+  background: linear-gradient(180deg, #fffdf7 0%, #eedab1 100%);
+  border: 2.5px solid #9e7339;
+  border-radius: 12px;
+  padding: 7px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  cursor: pointer;
+  text-align: center;
+  position: relative;
+}
+.item-card.r-rare { border-color: #2563eb; }
+.item-card.r-epic { border-color: #9333ea; }
+.item-card.r-legend { border-color: #d97706; background: linear-gradient(180deg, #fffbeb, #fde68a); }
+.item-card.equipped { box-shadow: 0 0 0 2.5px #16a34a; }
+
+.item-card img.item-pic {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3));
+}
+
+/* Toast ลอยในจอเกม */
+.game-toast {
+  position: fixed;
+  top: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 99;
+  background: linear-gradient(180deg, #4b2b17, #2b160a);
+  border: 2.5px solid #f7d36a;
+  border-radius: 999px;
+  padding: 7px 18px;
+  font-size: 13.5px;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.7);
+  animation: popIn 0.2s ease-out;
+}
+.hidden { display: none !important; }
+
+@keyframes lungeRight {
+  0% { transform: translateX(0); }
+  40% { transform: translateX(54px) scale(1.08); }
+  100% { transform: translateX(0); }
+}
+@keyframes lungeLeft {
+  0% { transform: translateX(0); }
+  40% { transform: translateX(-54px) scale(1.08); }
+  100% { transform: translateX(0); }
+}
+@keyframes hitFlash {
+  0%, 100% { filter: brightness(1); transform: translateX(0); }
+  25% { filter: brightness(2.3); transform: translateX(8px); }
+  60% { filter: brightness(1.7); transform: translateX(-7px); }
+}
+@keyframes floatUpFade {
+  0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+  30% { opacity: 1; transform: translate(-50%, -18px) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -44px) scale(1); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+@keyframes popIn {
+  0% { transform: translate(-50%, 4px) scale(0.9); opacity: 0; }
+  100% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+}

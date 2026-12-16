@@ -1,0 +1,17 @@
+{
+  "name": "ไทยสอนอ่าน Fantasy RPG",
+  "short_name": "ไทยสอนอ่าน",
+  "description": "เกมฝึกอ่านภาษาไทย ป.1–ป.3 สไตล์ Fantasy RPG พร้อมเสียงครูแจกลูกสะกดคำ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#24150c",
+  "theme_color": "#482916",
+  "icons": [
+    {
+      "src": "assets/ic_quest.png",
+      "sizes": "220x220",
+      "type": "image/png"
+    }
+  ]
+}

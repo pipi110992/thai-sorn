@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ไทยสอนอ่าน Fantasy RPG</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#482916" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Mali:wght@600;700&family=Sarabun:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- เปลือกนอก (บนคอมจะจัดกึ่งกลางเป็นจอเกมมือถือ 9:16 บนมือถือจะเต็มจอ 100%) -->
+  <div class="game-shell">
+    <div id="game-viewport" class="game-viewport">
+      <!-- เนื้อหาเกมทั้งหมดถูกวาดด้วย app.js ลงในเฟรม 9:16 นี้ -->
+    </div>
+
+    <!-- ป้ายแจ้งเตือนลอยในจอเกม -->
+    <div id="game-toast" class="game-toast hidden"></div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="voice_map.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
