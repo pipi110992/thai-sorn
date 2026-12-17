@@ -897,12 +897,12 @@ function answerBattle(pickedId) {
     b.bossHp = Math.max(0, b.bossHp - dmg);
     b.log = `โจมตีด้วยคำว่า "${b.target.word}"! สร้างความเสียหาย ${dmg} แต้ม!`;
 
+    stopVoice();
     playSfx('hit');
     setTimeout(() => playSfx('success'), 110);
     if (heroImg) { heroImg.classList.remove('sprite-idle'); heroImg.classList.add('sprite-lunge-right'); }
     if (bossImg) { bossImg.classList.remove('sprite-idle'); bossImg.classList.add('sprite-hit'); }
     popDamage('bt-boss-slot', `-${dmg}!`, true);
-    playWordVoice(b.target);
 
     setTimeout(() => {
       if (b.bossHp <= 0) {
