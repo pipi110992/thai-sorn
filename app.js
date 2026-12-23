@@ -666,11 +666,14 @@ function renderAlphabetScroll() {
 
 function renderWordPager(cat) {
   return `
-    <div style="margin-top:auto; padding-top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
-      <button type="button" id="btn-prev-w" class="fantasy-btn fbtn-wood" style="font-size:12px;" ${state.wordIndex === 0 ? 'disabled' : ''}>
-        คำก่อนหน้า
+    <div style="margin-top:auto; padding-top:10px; display:flex; justify-content:space-between; align-items:center; gap:6px;">
+      <button type="button" id="btn-prev-w" class="fantasy-btn fbtn-wood" style="font-size:11.5px; padding:6px 10px;" ${state.wordIndex === 0 ? 'disabled' : ''}>
+        ก่อนหน้า
       </button>
-      <button type="button" id="btn-next-w" class="fantasy-btn fbtn-green" style="font-size:12px;">
+      <button type="button" id="btn-rand-w" class="fantasy-btn fbtn-gold" style="font-size:11.5px; padding:6px 10px;">
+        สุ่มคำใหม่
+      </button>
+      <button type="button" id="btn-next-w" class="fantasy-btn fbtn-green" style="font-size:11.5px; padding:6px 10px;">
         ${state.wordIndex === cat.words.length - 1 ? 'วนคำแรก' : 'คำถัดไป'}
       </button>
     </div>
@@ -700,20 +703,22 @@ function renderSpellScroll() {
       <!-- แยกพยางค์และอัญมณีสะกดคำ -->
       <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:10px;">
         ${w.syllables.map(syl => `
-          <div style="background:rgba(255,255,255,0.7); border:1.5px solid #d4b483; border-radius:12px; padding:7px; display:flex; flex-direction:column; align-items:center; gap:6px;">
+          <div style="background:rgba(255,255,255,0.75); border:1.5px solid #d4b483; border-radius:12px; padding:7px; display:flex; flex-direction:column; align-items:center; gap:6px;">
             <button type="button"
-              ${w.syllables.length === 1 ? `data-word-voice="${w.id}"` : `data-voice-key="syl:${syl.text}" data-fallback="${syl.speak}"`}
-              style="background:#fff; border:1.5px solid #b58c50; border-radius:8px; padding:1px 10px; font-family:var(--font-read); font-size:17px; font-weight:800; color:#2c1a0e; cursor:pointer;">
+              ${w.syllables.length === 1 ? `data-word-voice="${w.id}"` : (syl.parts && syl.parts.length ? `data-voice-key="syl:${syl.text}" data-fallback="${syl.speak}"` : `data-spell-voice="${w.id}"`)}
+              style="background:#fff; border:1.5px solid #b58c50; border-radius:8px; padding:2px 12px; font-family:var(--font-read); font-size:19px; font-weight:800; color:#2c1a0e; cursor:pointer;">
               ${syl.text}
             </button>
-            <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:5px;">
-              ${syl.parts.map(p => `
-                <button type="button" class="rune-tile rune-${p.type}" data-voice-key="${p.type}:${p.t}" data-fallback="${p.speak}">
-                  <span>${p.t}</span>
-                  <span class="rune-sub">${labels[p.type] || ''}</span>
-                </button>
-              `).join('')}
-            </div>
+            ${syl.parts && syl.parts.length ? `
+              <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:5px;">
+                ${syl.parts.map(p => `
+                  <button type="button" class="rune-tile rune-${p.type}" data-voice-key="${p.type}:${p.t}" data-fallback="${p.speak}">
+                    <span>${p.t}</span>
+                    <span class="rune-sub">${labels[p.type] || ''}</span>
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
           </div>
         `).join('')}
       </div>
@@ -830,10 +835,15 @@ function renderMicScroll() {
 // ==========================================
 
 function getBattleWordsPool() {
-  const isP5 = state.battle.tier === 'p5';
-  const cats = LESSON_CATEGORIES.filter(c =>
-    isP5 ? (c.id === 'p5_matra' || c.id === 'p5_hard') : (c.id !== 'p5_matra' && c.id !== 'p5_hard')
-  );
+  const t = state.battle.tier || 's2';
+  let cats;
+  if (t === 'p5') {
+    cats = LESSON_CATEGORIES.filter(c => c.id === 'set_p45_100');
+  } else if (t === 's2') {
+    cats = LESSON_CATEGORIES.filter(c => c.id === 'set_2syl_100');
+  } else {
+    cats = LESSON_CATEGORIES.filter(c => c.id !== 'set_2syl_100' && c.id !== 'set_p45_100');
+  }
   return cats.flatMap(c => c.words);
 }
 
@@ -965,7 +975,7 @@ function renderBattleScreen() {
           </button>
           <span class="stroke-gold" style="font-size:13px;">ด่าน ${b.stage} • ${boss.name}</span>
           <button type="button" id="btn-bt-tier" class="fantasy-btn fbtn-gold" style="padding:4px 9px; font-size:11px;">
-            ${b.tier === 'p5' ? 'ระดับ ป.5' : 'ระดับ ป.1–3'}
+            ${b.tier === 'p5' ? 'ป.4–ป.5 (100)' : (b.tier === 's2' ? '2 พยางค์ (100)' : 'พื้นฐาน ป.1–3')}
           </button>
         </div>
 
@@ -1393,6 +1403,13 @@ function bindEvents() {
     });
   });
 
+  document.querySelectorAll('[data-spell-voice]').forEach(b => {
+    b.addEventListener('click', () => {
+      playSfx('click');
+      playSpellVoice(getWord());
+    });
+  });
+
   document.querySelectorAll('[data-voice-key]').forEach(b => {
     b.addEventListener('click', () => {
       playSfx('click');
@@ -1433,9 +1450,21 @@ function bindEvents() {
   const micHear = document.getElementById('btn-mic-hear');
   if (micHear) micHear.addEventListener('click', () => playWordVoice(getWord()));
 
-  // เลื่อนคำก่อนหน้า/ถัดไป
+  // เลื่อนคำก่อนหน้า/สุ่มคำ/ถัดไป
   const prevW = document.getElementById('btn-prev-w');
   if (prevW) prevW.addEventListener('click', () => stepWord(-1, state.mode === 'quiz'));
+  const randW = document.getElementById('btn-rand-w');
+  if (randW) {
+    randW.addEventListener('click', () => {
+      playSfx('click');
+      const cat = getCat();
+      state.wordIndex = Math.floor(Math.random() * cat.words.length);
+      state.mic = { listening: false, heardText: '', status: 'idle' };
+      if (state.mode === 'quiz') setupQuiz();
+      render();
+      if (state.mode === 'quiz') setTimeout(() => playWordVoice(state.quiz.target), 250);
+    });
+  }
   const nextW = document.getElementById('btn-next-w');
   if (nextW) nextW.addEventListener('click', () => stepWord(1, state.mode === 'quiz'));
 
@@ -1446,10 +1475,13 @@ function bindEvents() {
   if (btTier) {
     btTier.addEventListener('click', () => {
       playSfx('click');
-      state.battle.tier = state.battle.tier === 'p5' ? 'p13' : 'p5';
+      const order = ['s2', 'p5', 'p13'];
+      const cur = order.indexOf(state.battle.tier);
+      state.battle.tier = order[(cur + 1) % order.length];
       rollBattleQuestion();
       render();
-      showToast(state.battle.tier === 'p5' ? 'สลับเป็นคำศัพท์ระดับ ป.5 แล้ว!' : 'สลับเป็นคำศัพท์ระดับ ป.1–ป.3 แล้ว!');
+      const label = state.battle.tier === 'p5' ? 'ป.4–ป.5 (100 คำ)' : (state.battle.tier === 's2' ? '2 พยางค์พื้นฐาน (100 คำ)' : 'พื้นฐาน ป.1–ป.3');
+      showToast(`สลับเป็นชุด: ${label}`);
       setTimeout(() => playWordVoice(state.battle.target), 250);
     });
   }
