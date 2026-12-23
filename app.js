@@ -36,6 +36,7 @@ const state = {
   battle: {
     stage: 1,
     bossIdx: 0,
+    tier: 'p5', // 'p5' (ป.4-ป.5) | 'p13' (ป.1-ป.3)
     heroHp: 100,
     heroMaxHp: 100,
     bossHp: 150,
@@ -539,7 +540,7 @@ function renderLobbyScreen() {
         <button type="button" id="btn-banner-quest" class="quest-banner">
           <img src="assets/ic_quest.png" alt="คัมภีร์ฝึกอ่าน" />
           <div style="flex:1; min-width:0;">
-            <div class="stroke-gold" style="font-size:13.5px; line-height:1.2;">ภารกิจคัมภีร์ภาษาไทย ป.1–ป.3</div>
+            <div class="stroke-gold" style="font-size:13.5px; line-height:1.2;">ภารกิจคัมภีร์ภาษาไทย ป.1–ป.5</div>
             <div class="stroke-text" style="font-size:11px; opacity:0.95;">สะสมคำศัพท์แล้ว ${doneWords}/${totalWords} คำ • กดเพื่อลุยต่อ!</div>
           </div>
           <span class="fantasy-btn fbtn-gold" style="padding:4px 10px; font-size:11.5px;">ลุยเลย</span>
@@ -685,7 +686,7 @@ function renderSpellScroll() {
     <div style="text-align:center; display:flex; flex-direction:column; flex:1;">
       <button type="button" id="btn-speak-word"
         style="background:linear-gradient(180deg,#fff,#f5e6c4); border:2.5px solid #c29147; border-radius:16px; padding:10px 18px; cursor:pointer; box-shadow:0 4px 0 #a37431; margin:0 auto;">
-        <div style="font-family:var(--font-read); font-size:52px; font-weight:800; color:#1e293b; line-height:1.15;">${w.word}</div>
+        <div style="font-family:var(--font-read); font-size:clamp(34px, 9.5vw, 50px); font-weight:800; color:#1e293b; line-height:1.15;">${w.word}</div>
         <div style="font-size:11.5px; font-weight:700; color:#854d0e; margin-top:2px;">แตะที่คำเพื่อฟังเสียง</div>
       </button>
 
@@ -796,7 +797,7 @@ function renderMicScroll() {
 
   return `
     <div style="text-align:center; display:flex; flex-direction:column; flex:1; align-items:center;">
-      <div style="font-family:var(--font-read); font-size:54px; font-weight:800; color:#1e293b; line-height:1.15; margin-top:4px;">
+      <div style="font-family:var(--font-read); font-size:clamp(36px, 9.5vw, 52px); font-weight:800; color:#1e293b; line-height:1.15; margin-top:4px;">
         ${w.word}
       </div>
       <div style="background:#fef08a; border:1.5px solid #ca8a04; border-radius:99px; padding:2px 12px; font-size:14px; font-weight:700; color:#713f12; margin-top:4px;">
@@ -828,8 +829,12 @@ function renderMicScroll() {
 // 4. PORTRAIT BATTLE ARENA (ตัวละคร PNG ใสยืนสู้บอสบนพื้นหญ้าจริง!)
 // ==========================================
 
-function getAllWords() {
-  return LESSON_CATEGORIES.flatMap(c => c.words);
+function getBattleWordsPool() {
+  const isP5 = state.battle.tier === 'p5';
+  const cats = LESSON_CATEGORIES.filter(c =>
+    isP5 ? (c.id === 'p5_matra' || c.id === 'p5_hard') : (c.id !== 'p5_matra' && c.id !== 'p5_hard')
+  );
+  return cats.flatMap(c => c.words);
 }
 
 function initBattle(stage = 1) {
@@ -837,10 +842,12 @@ function initBattle(stage = 1) {
   const bossIdx = (stage - 1) % RPG_BOSSES.length;
   const bossDef = RPG_BOSSES[bossIdx];
   const bossMax = bossDef.baseHp + (stage - 1) * 55;
+  const currentTier = state.battle.tier || 'p5';
 
   state.battle = {
     stage,
     bossIdx,
+    tier: currentTier,
     heroHp: stats.hp,
     heroMaxHp: stats.hp,
     bossHp: bossMax,
@@ -860,7 +867,7 @@ function initBattle(stage = 1) {
 }
 
 function rollBattleQuestion() {
-  const pool = getAllWords();
+  const pool = getBattleWordsPool();
   const target = pool[Math.floor(Math.random() * pool.length)];
   const others = pool.filter(w => w.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 3);
   state.battle.target = target;
@@ -952,11 +959,14 @@ function renderBattleScreen() {
     <div class="battle-field">
       <!-- แถบเลือดด้านบน -->
       <div>
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px 0;">
-          <button type="button" class="fantasy-btn fbtn-wood" style="padding:4px 10px; font-size:11.5px;" data-dock="lobby">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:8px 10px 0;">
+          <button type="button" class="fantasy-btn fbtn-wood" style="padding:4px 9px; font-size:11px;" data-dock="lobby">
             ถอยทัพ
           </button>
-          <span class="stroke-gold" style="font-size:14px;">ด่านบอสที่ ${b.stage} • ${boss.name}</span>
+          <span class="stroke-gold" style="font-size:13px;">ด่าน ${b.stage} • ${boss.name}</span>
+          <button type="button" id="btn-bt-tier" class="fantasy-btn fbtn-gold" style="padding:4px 9px; font-size:11px;">
+            ${b.tier === 'p5' ? 'ระดับ ป.5' : 'ระดับ ป.1–3'}
+          </button>
         </div>
 
         <div class="battle-hp-row">
@@ -1042,7 +1052,7 @@ function renderBattleScreen() {
 
           <div class="word-plaque-grid">
             ${b.choices.map(c => `
-              <button type="button" class="word-plaque" style="padding:9px 6px; font-size:24px;"
+              <button type="button" class="word-plaque" style="padding:9px 6px;"
                 data-bt-pick="${c.id}" ${b.locked ? 'disabled' : ''}>
                 ${c.word}
               </button>
@@ -1432,6 +1442,17 @@ function bindEvents() {
   // Battle
   const btHear = document.getElementById('btn-bt-hear');
   if (btHear) btHear.addEventListener('click', () => playWordVoice(state.battle.target));
+  const btTier = document.getElementById('btn-bt-tier');
+  if (btTier) {
+    btTier.addEventListener('click', () => {
+      playSfx('click');
+      state.battle.tier = state.battle.tier === 'p5' ? 'p13' : 'p5';
+      rollBattleQuestion();
+      render();
+      showToast(state.battle.tier === 'p5' ? 'สลับเป็นคำศัพท์ระดับ ป.5 แล้ว!' : 'สลับเป็นคำศัพท์ระดับ ป.1–ป.3 แล้ว!');
+      setTimeout(() => playWordVoice(state.battle.target), 250);
+    });
+  }
   const btHint = document.getElementById('btn-bt-hint');
   if (btHint) btHint.addEventListener('click', () => { state.battle.showHint = true; render(); });
   document.querySelectorAll('[data-bt-pick]').forEach(b => {
